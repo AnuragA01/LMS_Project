@@ -1,9 +1,56 @@
 services:
+  db:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    container_name: lms-db
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_SA_PASSWORD: "Lms@12345!"
+    ports:
+      - "1433:1433"
+    volumes:
+      - mssql_data:/var/opt/mssql
+    restart: unless-stopped
+
+  db-init:
+    image: mcr.microsoft.com/mssql-tools18
+    container_name: lms-db-init
+    depends_on:
+      - db
+    entrypoint: ["/bin/bash", "-lc"]
+    command: >
+      "set -e;
+      echo 'Waiting for SQL Server to accept connections...';
+      until /opt/mssql-tools18/bin/sqlcmd -C -S db -U sa -P 'Lms@12345!' -Q \"SELECT 1\" >/dev/null 2>&1; do
+        sleep 5;
+      done;
+      /opt/mssql-tools18/bin/sqlcmd -C -S db -U sa -P 'Lms@12345!' -d master -i /scripts/tables.sql;
+      /opt/mssql-tools18/bin/sqlcmd -C -S db -U sa -P 'Lms@12345!' -d master -i /scripts/procedures.sql;
+      /opt/mssql-tools18/bin/sqlcmd -C -S db -U sa -P 'Lms@12345!' -d master -i /scripts/seed_dummy_data.sql;"
+    volumes:
+      - ./tables.sql:/scripts/tables.sql:ro
+      - ./procedures.sql:/scripts/procedures.sql:ro
+      - ./seed_dummy_data.sql:/scripts/seed_dummy_data.sql:ro
+    restart: "no"
+
   backend:
-    image: suyashsoundatte/lms-backend:latest
+    build:
+      context: ./server
     container_name: lms-backend
+    depends_on:
+      db-init:
+        condition: service_completed_successfully
+    environment:
+      NODE_ENV: production
+      PORT: 3000
+      DB_HOST: db
+      DB_PORT: 1433
+      DB_NAME: db_m_dkte
+      DB_USER: sa
+      DB_PASSWORD: "Lms@12345!"
+      JWT_SEC: "change-this-in-production"
     ports:
       - "3000:3000"
-    env_file:
-      - .env
-    restart: always
+    restart: unless-stopped
+
+volumes:
+  mssql_data:
