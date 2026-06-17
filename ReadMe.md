@@ -157,7 +157,7 @@ Backend (Express.js)
 
 ```bash
 # Clone the actual repository
-git clone https://github.com/SuyashSoundatte/lms-project.git
+git clone https://github.com/AnuragA01/LMS_Project.git
 
 # Backend setup (runs on port 5000)
 cd backend
