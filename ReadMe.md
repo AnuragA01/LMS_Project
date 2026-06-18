@@ -174,4 +174,4 @@ npm run dev
 ## Where to Find Everything
 - **Live System**: https://lms.nullpointers.me
 - **API Endpoint**: https://api.nullpointers.me
-- **Source Code**: [GitHub Repository](https://github.com/SuyashSoundatte/lms-project.git)
+- **Source Code**: [GitHub Repository](https://github.com/AnuragA01/LMS_Project.git)
